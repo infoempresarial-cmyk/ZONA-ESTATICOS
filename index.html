@@ -46,7 +46,7 @@
       z-index: 1;
     }
 
-    /* Sutil filtro oscuro en los bordes para que resalten el logo y el aviso */
+    /* Sutil filtro oscuro en los bordes */
     .video-overlay {
       position: fixed;
       inset: 0;
@@ -96,13 +96,13 @@
       color: var(--gold-main);
     }
 
-    /* Cartel flotante de aviso para el Karaoke */
+    /* Cartel flotante animado */
     .announcement-banner {
       position: fixed;
       bottom: 48px;
       left: 50%;
       transform: translate(-50%, 160%);
-      width: min(92%, 920px);
+      width: min(92%, 940px);
       background: linear-gradient(135deg, rgba(7, 9, 14, 0.94), rgba(22, 82, 197, 0.92));
       border: 2.5px solid var(--gold-main);
       border-radius: 22px;
@@ -126,8 +126,8 @@
       font-family: 'Great Vibes', cursive;
       font-size: clamp(2rem, 4vw, 2.8rem);
       color: var(--gold-light);
-      line-height: 1;
-      margin-bottom: 6px;
+      line-height: 1.05;
+      margin-bottom: 10px;
     }
 
     .announcement-text {
@@ -144,7 +144,42 @@
       text-transform: uppercase;
     }
 
-    /* Botón discreto de pantalla completa (abajo a la derecha) */
+    /* Tabla limpia para los letreros de itinerario */
+    .itinerary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .itinerary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border-left: 4px solid var(--gold-main);
+    }
+
+    .itinerary-activity {
+      font-size: clamp(0.95rem, 2vw, 1.25rem);
+      font-weight: 800;
+      color: var(--white);
+      text-transform: uppercase;
+    }
+
+    .itinerary-time {
+      font-size: clamp(0.9rem, 1.8vw, 1.15rem);
+      font-weight: 900;
+      color: var(--gold-light);
+      white-space: nowrap;
+    }
+
+    /* Botón discreto de pantalla completa */
     .fs-btn {
       position: fixed;
       bottom: 18px;
@@ -194,14 +229,8 @@
     </div>
   </div>
 
-  <!-- Aviso periódico de Karaoke -->
-  <div class="announcement-banner" id="karaokeBanner">
-    <div class="announcement-script">¡Atención Karaoke! 🎤</div>
-    <p class="announcement-text">
-      A los participantes de karaoke recuerden que cantaremos según la lista...<br />
-      <span class="announcement-highlight">¡Ya saben: listos, afinados y formados!</span>
-    </p>
-  </div>
+  <!-- Contenedor dinámico para los letreros -->
+  <div class="announcement-banner" id="karaokeBanner"></div>
 
   <!-- Botón para proyectar en pantalla completa -->
   <button class="fs-btn" id="fsBtn" title="Pantalla completa">⛶ Pantalla completa</button>
@@ -209,18 +238,81 @@
   <script>
     const banner = document.getElementById("karaokeBanner");
 
-    // Muestra el aviso cada 25 segundos y lo deja visible por 8 segundos
-    function showAnnouncement() {
+    // Lista de letreros que se irán alternando
+    const slides = [
+      `
+        <div class="announcement-script">¡Atención Karaoke! 🎤</div>
+        <p class="announcement-text">
+          A los participantes de karaoke recuerden que cantaremos según la lista...<br />
+          <span class="announcement-highlight">¡Ya saben: listos, afinados y formados!</span>
+        </p>
+      `,
+      `
+        <div class="announcement-script">Itinerario 2026 &bull; Parte 1</div>
+        <div class="itinerary-list">
+          <div class="itinerary-row">
+            <span class="itinerary-activity">Fotos en Túnel Infinito &bull; Cabina &bull; Banda de Rock</span>
+            <span class="itinerary-time">6:30 – 7:00 P.M.</span>
+          </div>
+          <div class="itinerary-row">
+            <span class="itinerary-activity">Cena &bull; Banda de Rock</span>
+            <span class="itinerary-time">7:00 – 8:30 P.M.</span>
+          </div>
+          <div class="itinerary-row">
+            <span class="itinerary-activity">Palabras Director General</span>
+            <span class="itinerary-time">8:30 – 8:40 P.M.</span>
+          </div>
+        </div>
+      `,
+      `
+        <div class="announcement-script">Itinerario 2026 &bull; Parte 2</div>
+        <div class="itinerary-list">
+          <div class="itinerary-row">
+            <span class="itinerary-activity">Regalos</span>
+            <span class="itinerary-time">8:40 – 8:50 P.M.</span>
+          </div>
+          <div class="itinerary-row">
+            <span class="itinerary-activity">Concurso</span>
+            <span class="itinerary-time">8:50 – 9:30 P.M.</span>
+          </div>
+          <div class="itinerary-row">
+            <span class="itinerary-activity">Dueto Versátil</span>
+            <span class="itinerary-time">9:30 – 10:15 P.M.</span>
+          </div>
+          <div class="itinerary-row">
+            <span class="itinerary-activity">Regalos</span>
+            <span class="itinerary-time">10:15 – 10:30 P.M.</span>
+          </div>
+          <div class="itinerary-row">
+            <span class="itinerary-activity">Dueto Versátil</span>
+            <span class="itinerary-time">10:30 – 12:00 A.M.</span>
+          </div>
+          <div class="itinerary-row">
+            <span class="itinerary-activity">Salida</span>
+            <span class="itinerary-time">12:00 – 12:30 A.M.</span>
+          </div>
+        </div>
+      `
+    ];
+
+    let currentSlide = 0;
+
+    function showNextAnnouncement() {
+      banner.innerHTML = slides[currentSlide];
       banner.classList.add("show");
+
+      // Se queda visible 8 segundos
       setTimeout(() => {
         banner.classList.remove("show");
       }, 8000);
+
+      currentSlide = (currentSlide + 1) % slides.length;
     }
 
-    // Primera aparición a los 4 segundos de abrir la página
-    setTimeout(showAnnouncement, 4000);
-    // Luego se repite cada 25 segundos todo el tiempo
-    setInterval(showAnnouncement, 25000);
+    // Primera aparición a los 4 segundos
+    setTimeout(showNextAnnouncement, 4000);
+    // Luego cambia y aparece cada 20 segundos (8 s visible + 12 s solo video)
+    setInterval(showNextAnnouncement, 20000);
 
     // Activar / salir de pantalla completa
     document.getElementById("fsBtn").addEventListener("click", () => {
