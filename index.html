@@ -1,1 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proyección Continua | Zona Auto Estrena 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #07090e;
+      --gold-light: #fff0b3;
+      --gold-main: #e6b84c;
+      --gold-dark: #b38222;
+      --royal-blue: #1652c5;
+      --royal-glow: #2979ff;
+      --white: #ffffff;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    /* Video de proyección en bucle continuo a pantalla completa */
+    .bg-video {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      min-width: 100%;
+      min-height: 100%;
+      width: 100%;
+      height: 100%;
+      transform: translate(-50%, -50%);
+      object-fit: cover;
+      z-index: 1;
+    }
+
+    /* Sutil filtro oscuro en los bordes para que resalten el logo y el aviso */
+    .video-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 55%, rgba(7, 9, 14, 0.55) 100%);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Logo discreto en la esquina superior izquierda */
+    .corner-brand {
+      position: fixed;
+      top: 24px;
+      left: 28px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 5;
+      background: rgba(7, 9, 14, 0.65);
+      border: 1px solid rgba(230, 184, 76, 0.45);
+      padding: 8px 16px;
+      border-radius: 50px;
+      backdrop-filter: blur(6px);
+    }
+
+    .corner-brand svg {
+      width: 32px;
+      height: auto;
+    }
+
+    .corner-brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
+    .corner-brand-main {
+      font-weight: 900;
+      font-size: 0.9rem;
+      letter-spacing: 1.5px;
+      color: var(--white);
+    }
+
+    .corner-brand-sub {
+      font-weight: 600;
+      font-size: 0.62rem;
+      letter-spacing: 2.5px;
+      color: var(--gold-main);
+    }
+
+    /* Cartel flotante de aviso para el Karaoke */
+    .announcement-banner {
+      position: fixed;
+      bottom: 48px;
+      left: 50%;
+      transform: translate(-50%, 160%);
+      width: min(92%, 920px);
+      background: linear-gradient(135deg, rgba(7, 9, 14, 0.94), rgba(22, 82, 197, 0.92));
+      border: 2.5px solid var(--gold-main);
+      border-radius: 22px;
+      padding: 22px 34px;
+      text-align: center;
+      z-index: 10;
+      box-shadow: 
+        0 18px 45px rgba(0, 0, 0, 0.85),
+        0 0 32px rgba(230, 184, 76, 0.45);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+
+    .announcement-banner.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    .announcement-script {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      color: var(--gold-light);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .announcement-text {
+      font-size: clamp(1.15rem, 2.6vw, 1.7rem);
+      font-weight: 800;
+      color: var(--white);
+      letter-spacing: 0.6px;
+      line-height: 1.35;
+    }
+
+    .announcement-highlight {
+      color: var(--gold-main);
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    /* Botón discreto de pantalla completa (abajo a la derecha) */
+    .fs-btn {
+      position: fixed;
+      bottom: 18px;
+      right: 20px;
+      z-index: 15;
+      background: rgba(7, 9, 14, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: var(--white);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 50px;
+      cursor: pointer;
+      backdrop-filter: blur(5px);
+      transition: all 0.2s ease;
+    }
+
+    .fs-btn:hover {
+      border-color: var(--gold-main);
+      color: var(--gold-light);
+    }
+  </style>
+</head>
+<body>
+  <!-- Video en bucle continuo -->
+  <video class="bg-video" autoplay loop muted playsinline>
+    <source src="fondo.mp4" type="video/mp4" />
+  </video>
+
+  <div class="video-overlay"></div>
+
+  <!-- Logo Zona Auto Estrena -->
+  <div class="corner-brand">
+    <svg viewBox="0 0 120 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="60" cy="112" rx="42" ry="10" stroke="#FFFFFF" stroke-width="4" opacity="0.85"/>
+      <path d="M60 8C35.147 8 15 28.147 15 53C15 79.5 60 112 60 112C60 112 105 79.5 105 53C105 28.147 84.853 8 60 8Z" fill="#FFFFFF"/>
+      <circle cx="60" cy="51" r="35" fill="#090B10"/>
+      <path d="M38 45L43 32C44.2 29.2 46.8 27.5 49.8 27.5H70.2C73.2 27.5 75.8 29.2 77 32L82 45" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="33" y="44" width="54" height="19" rx="6" stroke="#FFFFFF" stroke-width="4" fill="#090B10"/>
+      <circle cx="43" cy="53.5" r="3.5" fill="#FFFFFF"/>
+      <path d="M73 53.5H80" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <div class="corner-brand-text">
+      <span class="corner-brand-main">ZONA AUTO</span>
+      <span class="corner-brand-sub">ESTRENA &bull; 2026</span>
+    </div>
+  </div>
+
+  <!-- Aviso periódico de Karaoke -->
+  <div class="announcement-banner" id="karaokeBanner">
+    <div class="announcement-script">¡Atención Karaoke! 🎤</div>
+    <p class="announcement-text">
+      A los participantes de karaoke recuerden que cantaremos según la lista...<br />
+      <span class="announcement-highlight">¡Ya saben: listos, afinados y formados!</span>
+    </p>
+  </div>
+
+  <!-- Botón para proyectar en pantalla completa -->
+  <button class="fs-btn" id="fsBtn" title="Pantalla completa">⛶ Pantalla completa</button>
+
+  <script>
+    const banner = document.getElementById("karaokeBanner");
+
+    // Muestra el aviso cada 25 segundos y lo deja visible por 8 segundos
+    function showAnnouncement() {
+      banner.classList.add("show");
+      setTimeout(() => {
+        banner.classList.remove("show");
+      }, 8000);
+    }
+
+    // Primera aparición a los 4 segundos de abrir la página
+    setTimeout(showAnnouncement, 4000);
+    // Luego se repite cada 25 segundos todo el tiempo
+    setInterval(showAnnouncement, 25000);
+
+    // Activar / salir de pantalla completa
+    document.getElementById("fsBtn").addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
